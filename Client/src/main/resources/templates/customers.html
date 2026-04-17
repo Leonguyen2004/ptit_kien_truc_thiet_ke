@@ -1,0 +1,44 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Danh sách khách hàng</title>
+  </head>
+  <body>
+    <h1>Danh sách khách hàng</h1>
+    <form action="/customers" method="get">
+      <input
+        type="text"
+        name="search"
+        placeholder="Tìm kiếm theo tên"
+        th:value="${search}"
+      />
+      <button type="submit">Tìm kiếm</button>
+      <a href="/customers">Xóa</a>
+    </form>
+    <table border="1" cellpadding="8" cellspacing="0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Họ tên</th>
+          <th>Email</th>
+          <th>Số điện thoại</th>
+          <th>Địa chỉ</th>
+          <th>Trạng thái</th>
+          <th>Hành động</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="customer : ${customers}">
+          <td th:text="${customer.id}"></td>
+          <td th:text="${customer.name}"></td>
+          <td th:text="${customer.email}"></td>
+          <td th:text="${customer.phoneNumber}"></td>
+          <td th:text="${customer.address}"></td>
+          <td th:text="${customer.status}"></td>
+          <td><a th:href="@{'/customers/' + ${customer.id}}">Xem / Sửa</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </body>
+</html>
