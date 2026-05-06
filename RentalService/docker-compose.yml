@@ -1,0 +1,22 @@
+﻿version: "3.9"
+
+name: "kttk"
+
+services:
+  rental_db:
+    image: mysql:8.1
+    container_name: rental_db
+    command: --port=3302 --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_DATABASE: rental_db
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_USER: sa
+      MYSQL_PASSWORD: sapass
+    ports:
+      - "3302:3302"
+    networks:
+      - kttk
+
+networks:
+  kttk:
+    name: kttk

@@ -1,0 +1,22 @@
+﻿version: "3.9"
+
+name: "kttk"
+
+services:
+  customer_db:
+    image: mysql:8.1
+    container_name: customer_db
+    command: --port=3301 --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_DATABASE: customer_db
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_USER: sa
+      MYSQL_PASSWORD: sapass
+    ports:
+      - "3301:3301"
+    networks:
+      - kttk
+
+networks:
+  kttk:
+    name: kttk

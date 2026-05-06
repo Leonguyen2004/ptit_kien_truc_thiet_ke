@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: BillingService
+  datasource:
+    url: jdbc:mysql://localhost:3303/billing_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: sa
+    password: sapass
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  main:
+    banner-mode: off
+server:
+  port: 8083

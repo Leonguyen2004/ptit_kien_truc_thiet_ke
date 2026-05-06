@@ -5,9 +5,12 @@
     <option name="originalFiles">
       <list>
         <option value="$PROJECT_DIR$/model/pom.xml" />
-        <option value="$PROJECT_DIR$/CustomerService/pom.xml" />
         <option value="$PROJECT_DIR$/BillingService/pom.xml" />
         <option value="$PROJECT_DIR$/Client/pom.xml" />
+        <option value="$PROJECT_DIR$/CustomerService/pom.xml" />
+        <option value="$PROJECT_DIR$/RentalService/pom.xml" />
+        <option value="$PROJECT_DIR$/MonthlyBillingOrchestrator/pom.xml" />
+        <option value="$PROJECT_DIR$/StatisticOrchestrator/pom.xml" />
       </list>
     </option>
   </component>

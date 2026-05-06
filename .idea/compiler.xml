@@ -6,8 +6,11 @@
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
-        <module name="model" />
         <module name="CustomerService" />
+        <module name="RentalService" />
+        <module name="StatisticOrchestrator" />
+        <module name="MonthlyBillingOrchestrator" />
+        <module name="model" />
         <module name="Client" />
         <module name="BillingService" />
       </profile>
@@ -18,6 +21,9 @@
       <module name="BillingService" options="-parameters" />
       <module name="Client" options="-parameters" />
       <module name="CustomerService" options="-parameters" />
+      <module name="MonthlyBillingOrchestrator" options="-parameters" />
+      <module name="RentalService" options="-parameters" />
+      <module name="StatisticOrchestrator" options="-parameters" />
     </option>
   </component>
 </project>

@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, shrink-to-fit=no"
+    />
+    <title th:text="${invoice != null ? 'Hóa đơn ' + invoice.id : 'Hóa đơn'}">
+      Hóa đơn
+    </title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css"
+      integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N"
+      crossorigin="anonymous"
+    />
+    <style>
+      body {
+        background-color: #f8f9fa;
+      }
+      .invoice-card {
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.1);
+      }
+      .invoice-header {
+        background: linear-gradient(135deg, #198754, #0f5132);
+        color: #fff;
+        border-radius: 10px 10px 0 0;
+        padding: 20px 24px;
+      }
+      .invoice-header h4 {
+        margin: 0;
+      }
+      .total-row td {
+        font-size: 1.2em;
+        font-weight: 700;
+        background-color: #d1e7dd;
+      }
+      .status-paid {
+        color: #198754;
+        font-weight: bold;
+      }
+      .status-unpaid {
+        color: #dc3545;
+        font-weight: bold;
+      }
+      .action-bar {
+        background: #fff;
+        padding: 16px;
+        border-top: 1px solid #dee2e6;
+        border-radius: 0 0 10px 10px;
+      }
+      .qr-placeholder {
+        width: 100px;
+        height: 100px;
+        background: #e9ecef;
+        border: 2px dashed #adb5bd;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.7em;
+        color: #6c757d;
+        border-radius: 8px;
+      }
+
+      /* Print styles */
+      @media print {
+        .no-print {
+          display: none !important;
+        }
+        body {
+          background: #fff !important;
+        }
+        .invoice-card {
+          box-shadow: none !important;
+          border: 1px solid #dee2e6 !important;
+        }
+        .invoice-header {
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4 no-print">
+      <a class="navbar-brand" href="/">Client</a>
+      <div class="collapse navbar-collapse">
+        <ul class="navbar-nav mr-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="/customers">Danh sách khách hàng</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/utility-readings">Nhập chỉ số dịch vụ</a>
+          </li>
+          <li class="nav-item active">
+            <a class="nav-link" href="/billings/dashboard">Quản lý Hóa đơn</a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <div class="container">
+      <!-- Thông báo -->
+      <div th:if="${saved}" class="alert alert-success no-print">
+        <strong>✅ Thành công!</strong> Hóa đơn đã được chốt và lưu vào hệ
+        thống.
+      </div>
+      <div
+        th:if="${error}"
+        class="alert alert-danger no-print"
+        th:text="${error}"
+      ></div>
+      <div
+        th:if="${param.error}"
+        class="alert alert-danger no-print"
+        th:text="${param.error[0]}"
+      ></div>
+
+      <!-- Không tìm thấy hóa đơn -->
+      <div th:if="${invoice == null}" class="alert alert-warning">
+        Không tìm thấy hóa đơn.
+        <a href="/billings/dashboard">Quay lại Dashboard</a>
+      </div>
+
+      <!-- Hóa đơn đã chốt -->
+      <div th:if="${invoice != null}" class="card invoice-card">
+        <!-- Header -->
+        <div class="invoice-header">
+          <div class="row align-items-center">
+            <div class="col-8">
+              <h4>🧾 HÓA ĐƠN TIỀN NHÀ</h4>
+              <p class="mb-0 mt-1">
+                Kỳ:
+                <strong
+                  th:text="'Tháng ' + ${invoice.month} + '/' + ${invoice.year}"
+                ></strong>
+                &nbsp;|&nbsp; Hợp đồng:
+                <strong
+                  th:text="${invoice.contract != null ? invoice.contract.id : ''}"
+                ></strong>
+              </p>
+              <p class="mb-0 mt-1" th:if="${invoice.contract != null}">
+                Phòng:
+                <strong
+                  th:text="${invoice.contract.room != null ? invoice.contract.room.name : ''}"
+                ></strong>
+                &nbsp;|&nbsp; Khách hàng:
+                <strong
+                  th:text="${invoice.contract.customer != null ? invoice.contract.customer.name : ''}"
+                ></strong>
+              </p>
+              <small th:text="'Ngày lập: ' + ${invoice.createdDate}"></small>
+            </div>
+            <div class="col-4 text-right">
+              <div class="qr-placeholder d-inline-flex">
+                <span>VietQR<br />Chuyển khoản</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thông tin trạng thái -->
+        <div class="px-4 pt-3">
+          <div class="d-flex justify-content-between align-items-center">
+            <span>
+              Trạng thái:
+              <span
+                th:if="${invoice.status != null and invoice.status.name() == 'PAID'}"
+                class="status-paid"
+                >✅ ĐÃ THU TIỀN</span
+              >
+              <span
+                th:if="${invoice.status == null or invoice.status.name() == 'UNPAID'}"
+                class="status-unpaid"
+                >⏳ CHƯA THU TIỀN</span
+              >
+            </span>
+            <small
+              class="text-muted no-print"
+              th:text="'Mã HĐ: ' + ${invoice.id}"
+            ></small>
+          </div>
+          <hr />
+        </div>
+
+        <!-- Bảng chi tiết -->
+        <div class="px-4">
+          <table class="table table-bordered">
+            <thead class="thead-light">
+              <tr>
+                <th>Khoản mục</th>
+                <th class="text-center" style="width: 100px">Loại</th>
+                <th class="text-right" style="width: 120px">Số lượng</th>
+                <th class="text-right" style="width: 150px">Đơn giá</th>
+                <th class="text-right" style="width: 150px">Thành tiền</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="d : ${invoice.listInvoiceDetail}">
+                <td
+                  th:text="${d.contractService != null and d.contractService.service != null
+                            ? d.contractService.service.name : '—'}"
+                ></td>
+                <td class="text-center">
+                  <span
+                    th:if="${d.type != null and d.type.name() == 'ROOM_RENT'}"
+                    class="badge badge-secondary"
+                    >Tiền phòng</span
+                  >
+                  <span
+                    th:if="${d.type != null and d.type.name() == 'ROOM_SERVICE'}"
+                    class="badge badge-info"
+                    >Dịch vụ</span
+                  >
+                  <span
+                    th:if="${d.type != null and d.type.name() == 'SURCHARGE'}"
+                    class="badge badge-warning"
+                    >Phụ phí</span
+                  >
+                </td>
+                <td
+                  class="text-right"
+                  th:text="${#numbers.formatDecimal(d.quantity, 1, 'COMMA', 0, 'POINT')}"
+                ></td>
+                <td
+                  class="text-right"
+                  th:text="${#numbers.formatDecimal(d.unitPrice, 1, 'COMMA', 0, 'POINT')} + ' đ'"
+                ></td>
+                <td
+                  class="text-right"
+                  th:text="${#numbers.formatDecimal(d.amount, 1, 'COMMA', 0, 'POINT')} + ' đ'"
+                ></td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr class="total-row">
+                <td colspan="4" class="text-right">TỔNG CỘNG</td>
+                <td
+                  class="text-right"
+                  th:text="${#numbers.formatDecimal(#aggregates.sum(invoice.listInvoiceDetail.![amount]), 1, 'COMMA', 0, 'POINT')} + ' đ'"
+                ></td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <!-- Ghi chú -->
+          <div
+            th:if="${invoice.note != null and !invoice.note.isBlank()}"
+            class="mb-3"
+          >
+            <small class="text-muted"
+              >Ghi chú: <em th:text="${invoice.note}"></em
+            ></small>
+          </div>
+
+          <!-- Ảnh minh chứng (Điện/Nước) -->
+          <div class="mb-4" th:if="${#lists.any(invoice.listInvoiceDetail, d -> d.utilityReading != null and d.utilityReading.amountProofUrl != null and d.utilityReading.amountProofUrl != '')}">
+            <h5 class="mb-3">📸 Ảnh minh chứng (Chỉ số Điện/Nước)</h5>
+            <div class="row">
+              <th:block th:each="d : ${invoice.listInvoiceDetail}">
+                <div class="col-md-4 mb-3" th:if="${d.utilityReading != null and d.utilityReading.amountProofUrl != null and d.utilityReading.amountProofUrl != ''}">
+                  <div class="card h-100">
+                    <img th:src="${d.utilityReading.amountProofUrl}" class="card-img-top" alt="Ảnh minh chứng" style="max-height: 250px; object-fit: contain;">
+                    <div class="card-footer bg-white border-top-0">
+                      <small class="text-muted" th:text="${d.contractService != null and d.contractService.service != null ? d.contractService.service.name : 'Dịch vụ'}"></small>
+                    </div>
+                  </div>
+                </div>
+              </th:block>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action bar -->
+        <div class="action-bar no-print">
+          <div class="d-flex justify-content-between align-items-center">
+            <!-- Nút in PDF -->
+            <button class="btn btn-primary btn-lg" onclick="window.print()">
+              🖨️ In Hóa Đơn ra PDF
+            </button>
+
+            <div>
+              <!-- Cập nhật thanh toán -->
+              <span
+                th:if="${invoice.status == null or invoice.status.name() == 'UNPAID'}"
+              >
+                <form
+                  method="post"
+                  th:action="@{'/billings/invoices/' + ${invoice.id} + '/payment'}"
+                  class="d-inline"
+                >
+                  <input type="hidden" name="status" value="PAID" />
+                  <button type="submit" class="btn btn-success mr-2">
+                    ✅ Đánh dấu Đã thu tiền
+                  </button>
+                </form>
+              </span>
+              <span
+                th:if="${invoice.status != null and invoice.status.name() == 'PAID'}"
+              >
+                <form
+                  method="post"
+                  th:action="@{'/billings/invoices/' + ${invoice.id} + '/payment'}"
+                  class="d-inline"
+                >
+                  <input type="hidden" name="status" value="UNPAID" />
+                  <button type="submit" class="btn btn-outline-secondary mr-2">
+                    ↩️ Đánh dấu Chưa thu
+                  </button>
+                </form>
+              </span>
+
+              <a
+                th:href="@{'/billings/dashboard'}"
+                class="btn btn-outline-secondary"
+                >← Dashboard</a
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js"
+      integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct"
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

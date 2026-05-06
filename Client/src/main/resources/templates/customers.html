@@ -2,43 +2,91 @@
 <html xmlns:th="http://www.thymeleaf.org">
   <head>
     <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, shrink-to-fit=no"
+    />
     <title>Danh sách khách hàng</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css"
+      integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N"
+      crossorigin="anonymous"
+    />
   </head>
   <body>
-    <h1>Danh sách khách hàng</h1>
-    <form action="/customers" method="get">
-      <input
-        type="text"
-        name="search"
-        placeholder="Tìm kiếm theo tên"
-        th:value="${search}"
-      />
-      <button type="submit">Tìm kiếm</button>
-      <a href="/customers">Xóa</a>
-    </form>
-    <table border="1" cellpadding="8" cellspacing="0">
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Họ tên</th>
-          <th>Email</th>
-          <th>Số điện thoại</th>
-          <th>Địa chỉ</th>
-          <th>Trạng thái</th>
-          <th>Hành động</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr th:each="customer : ${customers}">
-          <td th:text="${customer.id}"></td>
-          <td th:text="${customer.name}"></td>
-          <td th:text="${customer.email}"></td>
-          <td th:text="${customer.phoneNumber}"></td>
-          <td th:text="${customer.address}"></td>
-          <td th:text="${customer.status}"></td>
-          <td><a th:href="@{'/customers/' + ${customer.id}}">Xem / Sửa</a></td>
-        </tr>
-      </tbody>
-    </table>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light mb-4">
+      <a class="navbar-brand" href="/">Client</a>
+      <div class="collapse navbar-collapse">
+        <ul class="navbar-nav mr-auto">
+          <li class="nav-item active">
+            <a class="nav-link" href="/customers">Danh sách khách hàng</a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <div class="container">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Danh sách khách hàng</h1>
+        <a class="btn btn-secondary" href="/">Quay về trang chủ</a>
+      </div>
+      <form action="/customers" method="get" class="form-inline mb-4">
+        <div class="form-group mr-2">
+          <input
+            type="text"
+            name="search"
+            class="form-control"
+            placeholder="Tìm kiếm theo tên"
+            th:value="${search}"
+          />
+        </div>
+        <button type="submit" class="btn btn-primary mr-2">Tìm kiếm</button>
+      </form>
+
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+          <thead class="thead-light">
+            <tr>
+              <th>ID</th>
+              <th>Họ tên</th>
+              <th>Email</th>
+              <th>Số điện thoại</th>
+              <th>Địa chỉ</th>
+              <th>Trạng thái</th>
+              <th>Hành động</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="customer : ${customers}">
+              <td th:text="${customer.id}"></td>
+              <td th:text="${customer.name}"></td>
+              <td th:text="${customer.email}"></td>
+              <td th:text="${customer.phoneNumber}"></td>
+              <td th:text="${customer.address}"></td>
+              <td th:text="${customer.status}"></td>
+              <td>
+                <a
+                  class="btn btn-sm btn-info"
+                  th:href="@{'/customers/' + ${customer.id}}"
+                  >Xem / Sửa</a
+                >
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js"
+      integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct"
+      crossorigin="anonymous"
+    ></script>
   </body>
 </html>

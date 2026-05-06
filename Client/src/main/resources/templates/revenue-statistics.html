@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Thống Kê Doanh Thu</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        body {
+            background-color: #f4f6f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar-custom {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .navbar-custom .navbar-brand, .navbar-custom .nav-link {
+            color: #ffffff;
+        }
+        .card-custom {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.05);
+            background: #ffffff; 
+            margin-bottom: 30px;
+        }
+        .card-header-custom {
+            background: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%);
+            color: white;
+            border-top-left-radius: 12px !important;
+            border-top-right-radius: 12px !important;
+            padding: 1.5rem;
+            font-weight: 600;
+        }
+        .table-custom thead {
+            background-color: #f8f9fa;
+            color: #495057;
+            border-bottom: 2px solid #dee2e6;
+        }
+        .table-custom th {
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+        .table-custom tbody tr:hover {
+            background-color: #f1f3f5;
+            transition: all 0.3s ease;
+        }
+        .stat-badge {
+            background-color: #d1e7dd;
+            color: #0f5132;
+            padding: 0.4em 0.8em;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        .revenue-amount {
+            color: #28a745;
+            font-weight: 700;
+        }
+        .filter-section {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .filter-btn {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border: none;
+            transition: transform 0.2s;
+        }
+        .filter-btn:hover {
+            transform: scale(1.05);
+            color: white;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #6c757d;
+        }
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            color: #ced4da;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-custom">
+    <a class="navbar-brand font-weight-bold" href="/"><i class="fas fa-home mr-2"></i> Hệ Thống Quản Lý</a>
+    <div class="collapse navbar-collapse">
+        <ul class="navbar-nav mr-auto">
+            <li class="nav-item">
+                <a class="nav-link" href="/customers">Khách hàng</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/utility-readings">Chỉ số Dịch vụ</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/billings/dashboard">Hóa đơn</a>
+            </li>
+            <li class="nav-item active">
+                <a class="nav-link font-weight-bold" href="/statistics/revenue">Thống kê Doanh thu <span class="sr-only">(current)</span></a>
+            </li>
+        </ul>
+    </div>
+</nav>
+
+<div class="container mt-5 mb-5">
+    
+    <!-- Title -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="font-weight-bold text-dark"><i class="fas fa-chart-line mr-2 text-primary"></i> Thống Kê Doanh Thu Theo Khách Hàng</h2>
+    </div>
+
+    <!-- Error Alert -->
+    <div th:if="${error != null}" class="alert alert-danger shadow-sm rounded">
+        <i class="fas fa-exclamation-circle mr-2"></i>
+        <span th:text="${error}"></span>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="filter-section border border-light">
+        <form method="get" action="/statistics/revenue" class="form-row align-items-end">
+            <div class="col-md-4 mb-3">
+                <label for="startDate" class="font-weight-bold text-muted"><i class="fas fa-calendar-alt mr-1"></i> Ngày bắt đầu</label>
+                <input type="date" class="form-control" id="startDate" name="startDate" th:value="${startDate}" required>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label for="endDate" class="font-weight-bold text-muted"><i class="fas fa-calendar-check mr-1"></i> Ngày kết thúc</label>
+                <input type="date" class="form-control" id="endDate" name="endDate" th:value="${endDate}" required>
+            </div>
+            <div class="col-md-4 mb-3">
+                <button type="submit" class="btn filter-btn btn-block font-weight-bold shadow-sm">
+                    <i class="fas fa-filter mr-1"></i> Lọc Dữ Liệu
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Content Card -->
+    <div class="card card-custom">
+        <div class="card-header card-header-custom d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-table mr-2"></i> Bảng Tổng Hợp Doanh Thu</h5>
+            <span class="badge badge-light text-dark p-2" th:text="${'Tổng số khách hàng: ' + statistics.size()}"></span>
+        </div>
+        <div class="card-body p-0">
+            <!-- Empty State -->
+            <div th:if="${statistics == null or statistics.isEmpty()}" class="empty-state">
+                <i class="fas fa-folder-open"></i>
+                <h4 class="font-weight-bold">Không có dữ liệu</h4>
+                <p>Không ghi nhận doanh thu nào trong khoảng thời gian đã chọn.</p>
+            </div>
+
+            <!-- Data Table -->
+            <div class="table-responsive" th:if="${statistics != null and !statistics.isEmpty()}">
+                <table class="table table-custom table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th class="text-center">#</th>
+                            <th>Mã KH</th>
+                            <th>Tên Khách Hàng</th>
+                            <th>CCCD / Số ĐT</th>
+                            <th class="text-center">Số Hóa Đơn (Đã thanh toán)</th>
+                            <th class="text-right">Tổng Doanh Thu</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="stat, iterStat : ${statistics}">
+                            <td class="text-center font-weight-bold text-muted" th:text="${iterStat.count}">1</td>
+                            <td th:text="${stat.id}">KH001</td>
+                            <td class="font-weight-bold" th:text="${stat.name}">Nguyen Van A</td>
+                            <td>
+                                <div th:text="${stat.cccd}">0123456789</div>
+                                <small class="text-muted" th:text="${stat.phoneNumber}">0987654321</small>
+                            </td>
+                            <td class="text-center">
+                                <span class="stat-badge w-50 d-inline-block">
+                                    <i class="fas fa-file-invoice mr-1"></i> <span th:text="${stat.totalInvoicesPaid}"></span>
+                                </span>
+                            </td>
+                            <td class="text-right">
+                                <span class="revenue-amount">
+                                    <span th:text="${#numbers.formatDecimal(stat.totalRevenue, 0, 'COMMA', 0, 'POINT')}"></span>
+                                    VND
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                    <tfoot class="bg-light font-weight-bold border-top">
+                        <tr>
+                            <td colspan="5" class="text-right text-uppercase text-muted">Tổng cộng doanh thu toàn hệ thống</td>
+                            <td class="text-right text-danger" style="font-size: 1.15rem;">
+                                <!-- Thymeleaf #aggregates.sum cannot sum map property directly easily if it's dynamic map -->
+                                <!-- We can use sum loop logic or leave it to backend. The backend didn't supply total, so we calculate it in sum stream or simply use a local variable -->
+                                <span th:with="totalSum=${#aggregates.sum(statistics.![totalRevenue])}">
+                                    <span th:text="${#numbers.formatDecimal(totalSum != null ? totalSum : 0, 0, 'COMMA', 0, 'POINT')}">0</span> VND
+                                </span>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

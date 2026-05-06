@@ -12,6 +12,7 @@ public class UtilityReading {
     private Service service;
     private Contract contract;
     private LocalDate recordAt;
+    private boolean locked;
 
     public UtilityReading() {
     }
@@ -98,5 +99,13 @@ public class UtilityReading {
 
     public void setRecordAt(LocalDate recordAt) {
         this.recordAt = recordAt;
+    }
+
+    public boolean isLocked() {
+        return locked;
+    }
+
+    public void setLocked(boolean locked) {
+        this.locked = locked;
     }
 }

@@ -1,0 +1,22 @@
+﻿version: "3.9"
+
+name: "kttk"
+
+services:
+  billing_db:
+    image: mysql:8.1
+    container_name: billing_db
+    command: --port=3303 --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_DATABASE: billing_db
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_USER: sa
+      MYSQL_PASSWORD: sapass
+    ports:
+      - "3303:3303"
+    networks:
+      - kttk
+
+networks:
+  kttk:
+    name: kttk

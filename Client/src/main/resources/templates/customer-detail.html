@@ -2,63 +2,166 @@
 <html xmlns:th="http://www.thymeleaf.org">
   <head>
     <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, shrink-to-fit=no"
+    />
     <title>Chi tiết khách hàng</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css"
+      integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N"
+      crossorigin="anonymous"
+    />
   </head>
   <body>
-    <h1>Chi tiết khách hàng</h1>
-    <form
-      th:action="@{'/customers/' + ${customer.id}}"
-      method="post"
-      th:object="${customer}"
-    >
-      <div>
-        <label>ID</label>
-        <input type="text" th:field="*{id}" readonly />
+    <nav class="navbar navbar-expand-lg navbar-light bg-light mb-4">
+      <a class="navbar-brand" href="/">Client</a>
+      <div class="collapse navbar-collapse">
+        <ul class="navbar-nav mr-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="/customers">Danh sách khách hàng</a>
+          </li>
+        </ul>
       </div>
-      <div>
-        <label>Họ tên</label>
-        <input type="text" th:field="*{name}" />
-      </div>
-      <div>
-        <label>Ngày sinh</label>
-        <input type="date" th:field="*{dateOfBirth}" />
-      </div>
-      <div>
-        <label>Giới tính</label>
-        <input type="text" th:field="*{gender}" />
-      </div>
-      <div>
-        <label>CCCD</label>
-        <input type="text" th:field="*{cccd}" />
-      </div>
-      <div>
-        <label>Điện thoại</label>
-        <input type="text" th:field="*{phoneNumber}" />
-      </div>
-      <div>
-        <label>Email</label>
-        <input type="email" th:field="*{email}" />
-      </div>
-      <div>
-        <label>Địa chỉ</label>
-        <input type="text" th:field="*{address}" />
-      </div>
-      <div>
-        <label>Ngân hàng</label>
-        <input type="text" th:field="*{bankName}" />
-      </div>
-      <div>
-        <label>Số tài khoản</label>
-        <input type="text" th:field="*{bankAccount}" />
-      </div>
-      <div>
-        <label>Trạng thái</label>
-        <input type="text" th:field="*{status}" />
-      </div>
-      <div>
-        <button type="submit">Lưu</button>
-        <a href="/customers">Quay lại</a>
-      </div>
-    </form>
+    </nav>
+
+    <div class="container">
+      <h1 class="mb-4">Chi tiết khách hàng</h1>
+      <form
+        th:action="@{'/customers/' + ${customer.id}}"
+        method="post"
+        th:object="${customer}"
+      >
+        <div class="row">
+          <div class="col-md-6">
+            <div class="form-group">
+              <label>ID</label>
+              <input
+                type="text"
+                class="form-control"
+                th:field="*{id}"
+                readonly
+              />
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-group">
+              <label>Họ tên</label>
+              <input type="text" class="form-control" th:field="*{name}" />
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6">
+            <div class="form-group">
+              <label>Ngày sinh</label>
+              <input
+                type="date"
+                class="form-control"
+                th:field="*{dateOfBirth}"
+              />
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-group">
+              <label>Giới tính</label>
+              <input type="text" class="form-control" th:field="*{gender}" />
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6">
+            <div class="form-group">
+              <label>CCCD</label>
+              <input type="text" class="form-control" th:field="*{cccd}" />
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-group">
+              <label>Điện thoại</label>
+              <input
+                type="text"
+                class="form-control"
+                th:field="*{phoneNumber}"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6">
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" class="form-control" th:field="*{email}" />
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-group">
+              <label>Địa chỉ</label>
+              <input type="text" class="form-control" th:field="*{address}" />
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6">
+            <div class="form-group">
+              <label>Ngân hàng</label>
+              <input type="text" class="form-control" th:field="*{bankName}" />
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-group">
+              <label>Số tài khoản</label>
+              <input
+                type="text"
+                class="form-control"
+                th:field="*{bankAccount}"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6">
+            <div class="form-group">
+              <label>Trạng thái</label>
+              <select class="form-control" th:field="*{status}">
+                <option
+                  value="Active"
+                  th:text="'Active'"
+                  th:selected="${customer.status == 'Active'}"
+                ></option>
+                <option
+                  value="Inactive"
+                  th:text="'Inactive'"
+                  th:selected="${customer.status == 'Inactive'}"
+                ></option>
+              </select>
+            </div>
+          </div>
+          <div class="col-md-6 d-flex align-items-end justify-content-end">
+            <div class="form-group w-100">
+              <button type="submit" class="btn btn-success mr-2">Lưu</button>
+              <a class="btn btn-secondary" href="/customers">Quay lại</a>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js"
+      integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct"
+      crossorigin="anonymous"
+    ></script>
   </body>
 </html>

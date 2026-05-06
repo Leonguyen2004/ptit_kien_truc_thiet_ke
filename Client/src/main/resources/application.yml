@@ -1,0 +1,14 @@
+app:
+  services:
+    customer: http://localhost:8081/customers
+    rental: http://localhost:8082/rentals
+    billing: http://localhost:8083/billings
+    orchestrator: http://localhost:8084/orchestrator
+    statistic_orchestrator: http://localhost:8085/statistics
+spring:
+  application:
+    name: Client
+  thymeleaf:
+    cache: false
+server:
+  port: 8080

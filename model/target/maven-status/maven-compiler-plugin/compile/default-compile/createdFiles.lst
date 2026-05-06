@@ -1,0 +1,15 @@
+model\enums\ContractStatus.class
+model\Contract.class
+model\InvoiceDetail.class
+model\CustomerDecorator.class
+model\enums\ServiceType.class
+model\enums\InvoiceDetailType.class
+model\Invoice.class
+model\CustomerStat.class
+model\BoardingHouse.class
+model\Room.class
+model\Service.class
+model\UtilityReading.class
+model\enums\InvoiceStatus.class
+model\ContractService.class
+model\Customer.class

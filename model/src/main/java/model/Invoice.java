@@ -15,6 +15,13 @@ public class Invoice {
     private List<InvoiceDetail> listInvoiceDetail = new ArrayList<>();
     private Contract contract;
 
+    // --- Transient fields (không lưu DB, dùng để truyền dữ liệu tính toán) ---
+    /** Tổng tiền bản nháp — tính từ listInvoiceDetail (dùng thay InvoiceDraft.total) */
+    private double total;
+    /** Trạng thái hóa đơn trong dashboard: MISSING_READING | NO_INVOICE | HAS_INVOICE
+     *  (dùng thay RoomBillingStatus.status) */
+    private String billingStatus;
+
     public Invoice() {
     }
 
@@ -97,5 +104,26 @@ public class Invoice {
 
     public void setContract(Contract contract) {
         this.contract = contract;
+    }
+
+    public double getTotal() {
+        return total;
+    }
+
+    public void setTotal(double total) {
+        this.total = total;
+    }
+
+    /** Tính lại total từ listInvoiceDetail */
+    public void recalcTotal() {
+        this.total = listInvoiceDetail.stream().mapToDouble(InvoiceDetail::getAmount).sum();
+    }
+
+    public String getBillingStatus() {
+        return billingStatus;
+    }
+
+    public void setBillingStatus(String billingStatus) {
+        this.billingStatus = billingStatus;
     }
 }

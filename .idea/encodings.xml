@@ -4,6 +4,9 @@
     <file url="file://$PROJECT_DIR$/BillingService/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/Client/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/CustomerService/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/MonthlyBillingOrchestrator/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/RentalService/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/StatisticOrchestrator/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/model/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/model/src/main/resources" charset="UTF-8" />
   </component>

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+  <title>Quản lý Hóa đơn Hàng Tháng</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css"
+        integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N"
+        crossorigin="anonymous" />
+  <style>
+    body { background-color: #f8f9fa; }
+    .badge-missing { background-color: #dc3545; color: #fff; }
+    .badge-no-invoice { background-color: #0d6efd; color: #fff; }
+    .badge-has-invoice { background-color: #198754; color: #fff; }
+    .room-card { cursor: pointer; transition: box-shadow 0.2s; }
+    .room-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.15); }
+    .status-badge { font-size: 0.85em; padding: 4px 10px; border-radius: 12px; }
+    .filter-bar { background: #fff; border-radius: 8px; padding: 16px 20px; margin-bottom: 24px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+    <a class="navbar-brand" href="/">Client</a>
+    <div class="collapse navbar-collapse">
+      <ul class="navbar-nav mr-auto">
+        <li class="nav-item"><a class="nav-link" href="/customers">Danh sách khách hàng</a></li>
+        <li class="nav-item"><a class="nav-link" href="/utility-readings">Nhập chỉ số dịch vụ</a></li>
+        <li class="nav-item active"><a class="nav-link" href="/billings/dashboard">Quản lý Hóa đơn</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h1 class="h3">📋 Quản lý Hóa đơn Hàng Tháng</h1>
+      <a class="btn btn-outline-secondary btn-sm" href="/">Trang chủ</a>
+    </div>
+
+    <!-- Thông báo lỗi -->
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+    <div th:if="${param.error}" class="alert alert-danger" th:text="${param.error[0]}"></div>
+
+    <!-- Bộ lọc Tháng / Năm -->
+    <div class="filter-bar">
+      <form method="get" action="/billings/dashboard" class="form-inline">
+        <label class="mr-2 font-weight-bold">Chọn kỳ:</label>
+        <select name="month" class="form-control form-control-sm mr-2" id="monthSelect">
+          <option th:each="m : ${#numbers.sequence(1,12)}"
+                  th:value="${m}"
+                  th:selected="${m == month}"
+                  th:text="'Tháng ' + ${m}"></option>
+        </select>
+        <select name="year" class="form-control form-control-sm mr-2" id="yearSelect">
+          <option th:each="y : ${#numbers.sequence(currentYear - 2, currentYear + 1)}"
+                  th:value="${y}"
+                  th:selected="${y == year}"
+                  th:text="${y}"></option>
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm">Xem</button>
+      </form>
+    </div>
+
+    <!-- Chú thích badge -->
+    <div class="mb-3">
+      <span class="badge badge-pill status-badge badge-missing mr-2">🔴 Thiếu chỉ số</span>
+      <span class="badge badge-pill status-badge badge-no-invoice mr-2">🔵 Chưa có hóa đơn</span>
+      <span class="badge badge-pill status-badge badge-has-invoice mr-2">🟢 Đã có hóa đơn</span>
+    </div>
+
+    <!-- Danh sách phòng -->
+    <div th:if="${rooms.empty}" class="alert alert-info">
+      Không có hợp đồng ACTIVE nào. Hãy kiểm tra RentalService.
+    </div>
+
+    <div class="card" th:unless="${rooms.empty}">
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead class="thead-dark">
+              <tr>
+                <th>Phòng</th>
+                <th>Khách thuê</th>
+                <th>Trạng thái</th>
+                <th class="text-center">Hành động</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="room : ${rooms}">
+                <td>
+                  <strong th:text="${room.contract != null and room.contract.room != null ? room.contract.room.name : ''}"></strong>
+                  <small class="text-muted d-block" th:text="'HĐ: ' + ${room.contract != null ? room.contract.id : ''}"></small>
+                </td>
+                <td th:text="${room.contract != null and room.contract.customer != null ? room.contract.customer.name : '(chưa rõ)'}"></td>
+                <td>
+                  <!-- MISSING_READING -->
+                  <span th:if="${room.billingStatus == 'MISSING_READING'}"
+                        class="badge badge-pill status-badge badge-missing">
+                    🔴 Thiếu chỉ số
+                  </span>
+                  <!-- NO_INVOICE -->
+                  <span th:if="${room.billingStatus == 'NO_INVOICE'}"
+                        class="badge badge-pill status-badge badge-no-invoice">
+                    🔵 Chưa có hóa đơn
+                  </span>
+                  <!-- HAS_INVOICE UNPAID -->
+                  <span th:if="${room.billingStatus == 'HAS_INVOICE' and room.status != null and room.status.name() == 'UNPAID'}"
+                        class="badge badge-pill status-badge badge-has-invoice">
+                    🟢 Có HĐ — Chưa thu
+                  </span>
+                  <!-- HAS_INVOICE PAID -->
+                  <span th:if="${room.billingStatus == 'HAS_INVOICE' and room.status != null and room.status.name() == 'PAID'}"
+                        class="badge badge-pill status-badge" style="background:#6c757d;color:#fff;">
+                    ✅ Có HĐ — Đã thu
+                  </span>
+                </td>
+                <td class="text-center">
+                  <!-- Thiếu chỉ số: không thể tạo HĐ, chỉ có nút nhập chỉ số -->
+                  <a th:if="${room.billingStatus == 'MISSING_READING'}"
+                     th:href="@{'/utility-readings/' + ${room.contract != null ? room.contract.id : ''} + '/form'}"
+                     class="btn btn-sm btn-outline-danger">
+                    Nhập chỉ số
+                  </a>
+                  <!-- Chưa có hóa đơn: tạo mới -->
+                  <a th:if="${room.billingStatus == 'NO_INVOICE'}"
+                     th:href="@{'/billings/preview/' + ${room.contract != null ? room.contract.id : ''} + '?month=' + ${month} + '&year=' + ${year}}"
+                     class="btn btn-sm btn-primary">
+                    📄 Xem trước & Tạo HĐ
+                  </a>
+                  <!-- Đã có hóa đơn: xem chi tiết -->
+                  <a th:if="${room.billingStatus == 'HAS_INVOICE'}"
+                     th:href="@{'/billings/invoices/' + ${room.id}}"
+                     class="btn btn-sm btn-success">
+                    🧾 Xem hóa đơn
+                  </a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js"
+          integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj"
+          crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct"
+          crossorigin="anonymous"></script>
+</body>
+</html>
+

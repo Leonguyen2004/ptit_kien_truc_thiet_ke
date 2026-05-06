@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: RentalService
+  datasource:
+    url: jdbc:mysql://localhost:3302/rental_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: sa
+    password: sapass
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  main:
+    banner-mode: off
+server:
+  port: 8082
