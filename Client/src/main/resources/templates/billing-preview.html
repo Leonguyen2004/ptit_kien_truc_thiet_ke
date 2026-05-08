@@ -7,8 +7,14 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css"
         integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N"
         crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
   <style>
     body { background-color: #f8f9fa; }
+    .navbar-custom {
+      background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      margin-bottom: 2rem;
+    }
     .draft-card { border: 2px dashed #0d6efd; border-radius: 12px; }
     .draft-header { background: linear-gradient(135deg, #0d6efd, #6610f2); color: #fff; border-radius: 10px 10px 0 0; padding: 16px 20px; }
     .total-row td { font-size: 1.15em; font-weight: 700; background: #e7f1ff; }
@@ -17,14 +23,11 @@
   </style>
 </head>
 <body>
-  <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
-    <a class="navbar-brand" href="/">Client</a>
-    <div class="collapse navbar-collapse">
-      <ul class="navbar-nav mr-auto">
-        <li class="nav-item"><a class="nav-link" href="/customers">Danh sách khách hàng</a></li>
-        <li class="nav-item"><a class="nav-link" href="/utility-readings">Nhập chỉ số dịch vụ</a></li>
-        <li class="nav-item active"><a class="nav-link" href="/billings/dashboard">Quản lý Hóa đơn</a></li>
-      </ul>
+  <nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
+    <div class="container">
+      <a class="navbar-brand font-weight-bold" href="/">
+        <i class="fas fa-bolt mr-2"></i>Trang chủ
+      </a>
     </div>
   </nav>
 

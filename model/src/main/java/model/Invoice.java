@@ -15,11 +15,8 @@ public class Invoice {
     private List<InvoiceDetail> listInvoiceDetail = new ArrayList<>();
     private Contract contract;
 
-    // --- Transient fields (không lưu DB, dùng để truyền dữ liệu tính toán) ---
-    /** Tổng tiền bản nháp — tính từ listInvoiceDetail (dùng thay InvoiceDraft.total) */
+
     private double total;
-    /** Trạng thái hóa đơn trong dashboard: MISSING_READING | NO_INVOICE | HAS_INVOICE
-     *  (dùng thay RoomBillingStatus.status) */
     private String billingStatus;
 
     public Invoice() {

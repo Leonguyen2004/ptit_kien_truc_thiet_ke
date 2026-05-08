@@ -81,10 +81,8 @@ public class OrchestratorService {
 
             Invoice entry;
             if (invoiceMap.containsKey(contractId)) {
-                // Đã có hóa đơn — dùng Invoice thực từ BillingService
                 entry = invoiceMap.get(contractId);
                 entry.setBillingStatus("HAS_INVOICE");
-                // Gắn Contract đầy đủ (có room.name, customer.name)
                 entry.setContract(contract);
             } else {
                 // Chưa có hóa đơn — tạo Invoice rỗng mang thông tin phòng/khách

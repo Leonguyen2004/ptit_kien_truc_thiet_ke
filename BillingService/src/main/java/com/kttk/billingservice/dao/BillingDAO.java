@@ -30,8 +30,8 @@ public class BillingDAO {
     public List<UtilityReading> getUtilityReadings(String contractId, int month, int year) {
         List<UtilityReading> result = new ArrayList<>();
         String query = "SELECT * FROM utility_readings WHERE contract_id = ? AND month = ? AND year = ?";
-        try (Connection connection = BillingServiceDAO.getConnection();
-             PreparedStatement statement = connection.prepareStatement(query)) {
+        Connection connection = BillingServiceDAO.getConnection();
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
             statement.setString(1, contractId);
             statement.setInt(2, month);
             statement.setInt(3, year);
@@ -51,8 +51,8 @@ public class BillingDAO {
      */
     public UtilityReading getReadingForService(String contractId, String serviceId, int month, int year) {
         String query = "SELECT * FROM utility_readings WHERE contract_id = ? AND service_id = ? AND month = ? AND year = ?";
-        try (Connection connection = BillingServiceDAO.getConnection();
-             PreparedStatement statement = connection.prepareStatement(query)) {
+        Connection connection = BillingServiceDAO.getConnection();
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
             statement.setString(1, contractId);
             statement.setString(2, serviceId);
             statement.setInt(3, month);
@@ -78,8 +78,8 @@ public class BillingDAO {
         String query = "SELECT * FROM utility_readings WHERE contract_id = ? AND service_id = ? AND year < ? " +
                        "OR (contract_id = ? AND service_id = ? AND year = ? AND month < ?) " +
                        "ORDER BY year DESC, month DESC LIMIT 1";
-        try (Connection connection = BillingServiceDAO.getConnection();
-             PreparedStatement statement = connection.prepareStatement(query)) {
+        Connection connection = BillingServiceDAO.getConnection();
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
             statement.setString(1, contractId);
             statement.setString(2, serviceId);
             statement.setInt(3, year);
@@ -127,8 +127,8 @@ public class BillingDAO {
         if (existingId != null) {
             // UPDATE
             String updateQuery = "UPDATE utility_readings SET old_index = ?, new_index = ?, image_proof_url = ?, recorded_at = ? WHERE id = ?";
-            try (Connection connection = BillingServiceDAO.getConnection();
-                 PreparedStatement statement = connection.prepareStatement(updateQuery)) {
+            Connection connection = BillingServiceDAO.getConnection();
+            try (PreparedStatement statement = connection.prepareStatement(updateQuery)) {
                 statement.setDouble(1, reading.getOldIndex());
                 statement.setDouble(2, reading.getNewIndex());
                 statement.setString(3, reading.getAmountProofUrl());
@@ -144,8 +144,8 @@ public class BillingDAO {
             String newId = UUID.randomUUID().toString();
             String insertQuery = "INSERT INTO utility_readings (id, contract_id, service_id, month, year, old_index, new_index, image_proof_url, recorded_at) " +
                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-            try (Connection connection = BillingServiceDAO.getConnection();
-                 PreparedStatement statement = connection.prepareStatement(insertQuery)) {
+            Connection connection = BillingServiceDAO.getConnection();
+            try (PreparedStatement statement = connection.prepareStatement(insertQuery)) {
                 statement.setString(1, newId);
                 statement.setString(2, contractId);
                 statement.setString(3, serviceId);
@@ -166,8 +166,8 @@ public class BillingDAO {
 
     private String findExistingId(String contractId, String serviceId, int month, int year) {
         String query = "SELECT id FROM utility_readings WHERE contract_id = ? AND service_id = ? AND month = ? AND year = ?";
-        try (Connection connection = BillingServiceDAO.getConnection();
-             PreparedStatement statement = connection.prepareStatement(query)) {
+        Connection connection = BillingServiceDAO.getConnection();
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
             statement.setString(1, contractId);
             statement.setString(2, serviceId);
             statement.setInt(3, month);
@@ -184,8 +184,8 @@ public class BillingDAO {
 
     private UtilityReading getById(String id) {
         String query = "SELECT * FROM utility_readings WHERE id = ?";
-        try (Connection connection = BillingServiceDAO.getConnection();
-             PreparedStatement statement = connection.prepareStatement(query)) {
+        Connection connection = BillingServiceDAO.getConnection();
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
             statement.setString(1, id);
             ResultSet rs = statement.executeQuery();
             if (rs.next()) {
@@ -235,8 +235,8 @@ public class BillingDAO {
         List<Invoice> result = new ArrayList<>();
         String query = "SELECT id, contract_id, month, year, created_date, status, note " +
                 "FROM invoices WHERE month = ? AND year = ?";
-        try (Connection connection = BillingServiceDAO.getConnection();
-             PreparedStatement stmt = connection.prepareStatement(query)) {
+        Connection connection = BillingServiceDAO.getConnection();
+        try (PreparedStatement stmt = connection.prepareStatement(query)) {
             stmt.setInt(1, month);
             stmt.setInt(2, year);
             ResultSet rs = stmt.executeQuery();
@@ -255,8 +255,8 @@ public class BillingDAO {
     public Invoice getInvoiceById(String invoiceId) {
         String query = "SELECT id, contract_id, month, year, created_date, status, note " +
                 "FROM invoices WHERE id = ?";
-        try (Connection connection = BillingServiceDAO.getConnection();
-             PreparedStatement stmt = connection.prepareStatement(query)) {
+        Connection connection = BillingServiceDAO.getConnection();
+        try (PreparedStatement stmt = connection.prepareStatement(query)) {
             stmt.setString(1, invoiceId);
             ResultSet rs = stmt.executeQuery();
             if (rs.next()) {
@@ -276,8 +276,8 @@ public class BillingDAO {
     public Invoice getInvoiceByContract(String contractId, int month, int year) {
         String query = "SELECT id, contract_id, month, year, created_date, status, note " +
                 "FROM invoices WHERE contract_id = ? AND month = ? AND year = ?";
-        try (Connection connection = BillingServiceDAO.getConnection();
-             PreparedStatement stmt = connection.prepareStatement(query)) {
+        Connection connection = BillingServiceDAO.getConnection();
+        try (PreparedStatement stmt = connection.prepareStatement(query)) {
             stmt.setString(1, contractId);
             stmt.setInt(2, month);
             stmt.setInt(3, year);
@@ -301,42 +301,80 @@ public class BillingDAO {
         String insertInvoice = "INSERT INTO invoices (id, contract_id, month, year, created_date, status, note) " +
                 "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
-        try (Connection connection = BillingServiceDAO.getConnection();
-             PreparedStatement stmt = connection.prepareStatement(insertInvoice)) {
-            stmt.setString(1, newId);
-            stmt.setString(2, invoice.getContract().getId());
-            stmt.setInt(3, invoice.getMonth());
-            stmt.setInt(4, invoice.getYear());
-            stmt.setDate(5, java.sql.Date.valueOf(
-                    invoice.getCreatedDate() != null ? invoice.getCreatedDate() : LocalDate.now()));
-            stmt.setString(6, invoice.getStatus() != null ? invoice.getStatus().name() : "UNPAID");
-            stmt.setString(7, invoice.getNote());
-            stmt.executeUpdate();
+        Connection connection = null;
+        try {
+            connection = BillingServiceDAO.getConnection();
+            connection.setAutoCommit(false);
 
-            // Lưu InvoiceDetail
-            if (invoice.getListInvoiceDetail() != null) {
-                String insertDetail = "INSERT INTO invoice_details (id, invoice_id, description, quantity, unit_price, amount, type, reading_id) " +
-                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-                try (PreparedStatement detailStmt = connection.prepareStatement(insertDetail)) {
-                    for (InvoiceDetail d : invoice.getListInvoiceDetail()) {
-                        detailStmt.setString(1, UUID.randomUUID().toString());
-                        detailStmt.setString(2, newId);
-                        detailStmt.setString(3, d.getContractService() != null ? d.getContractService().getService() != null
-                                ? d.getContractService().getService().getName() : "" : "");
-                        detailStmt.setDouble(4, d.getQuantity());
-                        detailStmt.setDouble(5, d.getUnitPrice());
-                        detailStmt.setDouble(6, d.getAmount());
-                        detailStmt.setString(7, d.getType().name());
-                        detailStmt.setString(8, d.getUtilityReading() != null ? d.getUtilityReading().getId() : null);
-                        detailStmt.executeUpdate();
+            // Xóa bản ghi cũ nếu có (để tránh lỗi Duplicate Entry khi retry sau khi lỗi partial save)
+            deleteInvoiceIfExists(connection, invoice.getContract().getId(), invoice.getMonth(), invoice.getYear());
+
+            try (PreparedStatement stmt = connection.prepareStatement(insertInvoice)) {
+                stmt.setString(1, newId);
+                stmt.setString(2, invoice.getContract().getId());
+                stmt.setInt(3, invoice.getMonth());
+                stmt.setInt(4, invoice.getYear());
+                stmt.setDate(5, java.sql.Date.valueOf(
+                        invoice.getCreatedDate() != null ? invoice.getCreatedDate() : LocalDate.now()));
+                stmt.setString(6, invoice.getStatus() != null ? invoice.getStatus().name() : "UNPAID");
+                stmt.setString(7, invoice.getNote());
+                stmt.executeUpdate();
+
+                // Lưu InvoiceDetail
+                if (invoice.getListInvoiceDetail() != null) {
+                    String insertDetail = "INSERT INTO invoice_details (id, invoice_id, description, quantity, unit_price, amount, type, reading_id) " +
+                            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+                    try (PreparedStatement detailStmt = connection.prepareStatement(insertDetail)) {
+                        for (InvoiceDetail d : invoice.getListInvoiceDetail()) {
+                            detailStmt.setString(1, UUID.randomUUID().toString());
+                            detailStmt.setString(2, newId);
+                            detailStmt.setString(3, d.getContractService() != null ? d.getContractService().getService() != null
+                                    ? d.getContractService().getService().getName() : "" : "");
+                            detailStmt.setDouble(4, d.getQuantity());
+                            detailStmt.setDouble(5, d.getUnitPrice());
+                            detailStmt.setDouble(6, d.getAmount());
+                            detailStmt.setString(7, d.getType().name());
+                            detailStmt.setString(8, d.getUtilityReading() != null ? d.getUtilityReading().getId() : null);
+                            detailStmt.executeUpdate();
+                        }
                     }
                 }
+                connection.commit();
+            } catch (SQLException e) {
+                connection.rollback();
+                throw e;
+            } finally {
+                connection.setAutoCommit(true);
             }
         } catch (SQLException e) {
             e.printStackTrace();
             return null;
         }
         return getInvoiceById(newId);
+    }
+
+    private void deleteInvoiceIfExists(Connection connection, String contractId, int month, int year) throws SQLException {
+        String findQuery = "SELECT id FROM invoices WHERE contract_id = ? AND month = ? AND year = ?";
+        String invoiceId = null;
+        try (PreparedStatement stmt = connection.prepareStatement(findQuery)) {
+            stmt.setString(1, contractId);
+            stmt.setInt(2, month);
+            stmt.setInt(3, year);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                invoiceId = rs.getString("id");
+            }
+        }
+        if (invoiceId != null) {
+            try (PreparedStatement d1 = connection.prepareStatement("DELETE FROM invoice_details WHERE invoice_id = ?")) {
+                d1.setString(1, invoiceId);
+                d1.executeUpdate();
+            }
+            try (PreparedStatement d2 = connection.prepareStatement("DELETE FROM invoices WHERE id = ?")) {
+                d2.setString(1, invoiceId);
+                d2.executeUpdate();
+            }
+        }
     }
 
     /**
@@ -348,38 +386,52 @@ public class BillingDAO {
         String insertInvoice = "INSERT INTO invoices (id, contract_id, month, year, created_date, status, note) " +
                 "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
-        try (Connection connection = BillingServiceDAO.getConnection();
-             PreparedStatement stmt = connection.prepareStatement(insertInvoice)) {
-            stmt.setString(1, newId);
-            stmt.setString(2, invoice.getContract().getId());
-            stmt.setInt(3, invoice.getMonth());
-            stmt.setInt(4, invoice.getYear());
-            stmt.setDate(5, java.sql.Date.valueOf(
-                    invoice.getCreatedDate() != null ? invoice.getCreatedDate() : LocalDate.now()));
-            stmt.setString(6, invoice.getStatus() != null ? invoice.getStatus().name() : "UNPAID");
-            stmt.setString(7, invoice.getNote());
-            stmt.executeUpdate();
+        Connection connection = null;
+        try {
+            connection = BillingServiceDAO.getConnection();
+            connection.setAutoCommit(false); // Bắt đầu transaction
 
-            // Lưu InvoiceDetail với description từ list
-            if (invoice.getListInvoiceDetail() != null) {
-                String insertDetail = "INSERT INTO invoice_details (id, invoice_id, description, quantity, unit_price, amount, type, reading_id) " +
-                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-                try (PreparedStatement detailStmt = connection.prepareStatement(insertDetail)) {
-                    List<InvoiceDetail> details = invoice.getListInvoiceDetail();
-                    for (int i = 0; i < details.size(); i++) {
-                        InvoiceDetail d = details.get(i);
-                        String desc = (descriptions != null && i < descriptions.size()) ? descriptions.get(i) : "";
-                        detailStmt.setString(1, UUID.randomUUID().toString());
-                        detailStmt.setString(2, newId);
-                        detailStmt.setString(3, desc);
-                        detailStmt.setDouble(4, d.getQuantity());
-                        detailStmt.setDouble(5, d.getUnitPrice());
-                        detailStmt.setDouble(6, d.getAmount());
-                        detailStmt.setString(7, d.getType().name());
-                        detailStmt.setString(8, d.getUtilityReading() != null ? d.getUtilityReading().getId() : null);
-                        detailStmt.executeUpdate();
+            // Xóa bản ghi cũ nếu có (để tránh lỗi Duplicate Entry khi retry sau khi lỗi partial save)
+            deleteInvoiceIfExists(connection, invoice.getContract().getId(), invoice.getMonth(), invoice.getYear());
+
+            try (PreparedStatement stmt = connection.prepareStatement(insertInvoice)) {
+                stmt.setString(1, newId);
+                stmt.setString(2, invoice.getContract().getId());
+                stmt.setInt(3, invoice.getMonth());
+                stmt.setInt(4, invoice.getYear());
+                stmt.setDate(5, java.sql.Date.valueOf(
+                        invoice.getCreatedDate() != null ? invoice.getCreatedDate() : LocalDate.now()));
+                stmt.setString(6, invoice.getStatus() != null ? invoice.getStatus().name() : "UNPAID");
+                stmt.setString(7, invoice.getNote());
+                stmt.executeUpdate();
+
+                // Lưu InvoiceDetail với description từ list
+                if (invoice.getListInvoiceDetail() != null) {
+                    String insertDetail = "INSERT INTO invoice_details (id, invoice_id, description, quantity, unit_price, amount, type, reading_id) " +
+                            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+                    try (PreparedStatement detailStmt = connection.prepareStatement(insertDetail)) {
+                        List<InvoiceDetail> details = invoice.getListInvoiceDetail();
+                        for (int i = 0; i < details.size(); i++) {
+                            InvoiceDetail d = details.get(i);
+                            String desc = (descriptions != null && i < descriptions.size()) ? descriptions.get(i) : "";
+                            detailStmt.setString(1, UUID.randomUUID().toString());
+                            detailStmt.setString(2, newId);
+                            detailStmt.setString(3, desc);
+                            detailStmt.setDouble(4, d.getQuantity());
+                            detailStmt.setDouble(5, d.getUnitPrice());
+                            detailStmt.setDouble(6, d.getAmount());
+                            detailStmt.setString(7, d.getType().name());
+                            detailStmt.setString(8, d.getUtilityReading() != null ? d.getUtilityReading().getId() : null);
+                            detailStmt.executeUpdate();
+                        }
                     }
                 }
+                connection.commit(); // Commit nếu tất cả thành công
+            } catch (SQLException e) {
+                connection.rollback(); // Rollback nếu có lỗi
+                throw e;
+            } finally {
+                connection.setAutoCommit(true);
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -393,8 +445,8 @@ public class BillingDAO {
      */
     public boolean updateInvoiceStatus(String invoiceId, InvoiceStatus status) {
         String query = "UPDATE invoices SET status = ? WHERE id = ?";
-        try (Connection connection = BillingServiceDAO.getConnection();
-             PreparedStatement stmt = connection.prepareStatement(query)) {
+        Connection connection = BillingServiceDAO.getConnection();
+        try (PreparedStatement stmt = connection.prepareStatement(query)) {
             stmt.setString(1, status.name());
             stmt.setString(2, invoiceId);
             return stmt.executeUpdate() > 0;
@@ -410,8 +462,8 @@ public class BillingDAO {
     public List<UtilityReading> getAllUtilityReadingsForMonth(int month, int year) {
         List<UtilityReading> result = new ArrayList<>();
         String query = "SELECT * FROM utility_readings WHERE month = ? AND year = ?";
-        try (Connection connection = BillingServiceDAO.getConnection();
-             PreparedStatement stmt = connection.prepareStatement(query)) {
+        Connection connection = BillingServiceDAO.getConnection();
+        try (PreparedStatement stmt = connection.prepareStatement(query)) {
             stmt.setInt(1, month);
             stmt.setInt(2, year);
             ResultSet rs = stmt.executeQuery();
@@ -429,8 +481,8 @@ public class BillingDAO {
      */
     public boolean lockUtilityReading(String id) {
         String query = "UPDATE utility_readings SET is_locked = 1 WHERE id = ?";
-        try (Connection connection = BillingServiceDAO.getConnection();
-             PreparedStatement stmt = connection.prepareStatement(query)) {
+        Connection connection = BillingServiceDAO.getConnection();
+        try (PreparedStatement stmt = connection.prepareStatement(query)) {
             stmt.setString(1, id);
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
@@ -460,12 +512,12 @@ public class BillingDAO {
 
     private List<InvoiceDetail> getInvoiceDetails(String invoiceId) {
         List<InvoiceDetail> details = new ArrayList<>();
-        String query = "SELECT d.*, ur.amount_proof_url " +
+        String query = "SELECT d.*, ur.image_proof_url " +
                 "FROM invoice_details d " +
                 "LEFT JOIN utility_readings ur ON d.reading_id = ur.id " +
                 "WHERE d.invoice_id = ?";
-        try (Connection connection = BillingServiceDAO.getConnection();
-             PreparedStatement stmt = connection.prepareStatement(query)) {
+        Connection connection = BillingServiceDAO.getConnection();
+        try (PreparedStatement stmt = connection.prepareStatement(query)) {
             stmt.setString(1, invoiceId);
             ResultSet rs = stmt.executeQuery();
             while (rs.next()) {
@@ -482,7 +534,7 @@ public class BillingDAO {
                 if (readingId != null) {
                     UtilityReading ur = new UtilityReading();
                     ur.setId(readingId);
-                    ur.setAmountProofUrl(rs.getString("amount_proof_url"));
+                    ur.setAmountProofUrl(rs.getString("image_proof_url"));
                     detail.setUtilityReading(ur);
                 }
 
@@ -514,8 +566,8 @@ public class BillingDAO {
                        "JOIN invoice_details d ON i.id = d.invoice_id " +
                        "WHERE i.status = 'PAID' AND i.created_date >= ? AND i.created_date <= ? " +
                        "GROUP BY i.contract_id";
-        try (Connection connection = BillingServiceDAO.getConnection();
-             PreparedStatement stmt = connection.prepareStatement(query)) {
+        Connection connection = BillingServiceDAO.getConnection();
+        try (PreparedStatement stmt = connection.prepareStatement(query)) {
             stmt.setDate(1, java.sql.Date.valueOf(startDate));
             stmt.setDate(2, java.sql.Date.valueOf(endDate));
             ResultSet rs = stmt.executeQuery();

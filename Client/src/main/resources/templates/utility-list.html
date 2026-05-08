@@ -13,19 +13,21 @@
       integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N"
       crossorigin="anonymous"
     />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+      .navbar-custom {
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        margin-bottom: 2rem;
+      }
+    </style>
   </head>
   <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
-      <a class="navbar-brand" href="/">Client</a>
-      <div class="collapse navbar-collapse">
-        <ul class="navbar-nav mr-auto">
-          <li class="nav-item">
-            <a class="nav-link" href="/customers">Danh sách khách hàng</a>
-          </li>
-          <li class="nav-item active">
-            <a class="nav-link" href="/utility-readings">Nhập chỉ số dịch vụ</a>
-          </li>
-        </ul>
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
+      <div class="container">
+        <a class="navbar-brand font-weight-bold" href="/">
+          <i class="fas fa-bolt mr-2"></i>Trang chủ
+        </a>
       </div>
     </nav>
 
@@ -49,6 +51,31 @@
 
       <!-- Thông báo lỗi -->
       <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+      <div th:if="${warning}" class="alert alert-warning" th:text="${warning}"></div>
+
+      <!-- Chọn kỳ nhập số -->
+      <div class="card mb-3">
+        <div class="card-body">
+          <form method="get" th:action="@{/utility-readings}" class="form-inline">
+            <label class="mr-2 font-weight-bold">Chọn kỳ nhập số:</label>
+            <select name="month" class="form-control mr-2">
+              <option th:each="m : ${#numbers.sequence(1, 12)}" 
+                      th:value="${m}" 
+                      th:text="'Tháng ' + ${m}"
+                      th:selected="${m == currentMonth}"></option>
+            </select>
+            <select name="year" class="form-control mr-2">
+              <option th:each="y : ${#numbers.sequence(2024, 2026)}" 
+                      th:value="${y}" 
+                      th:text="'Năm ' + ${y}"
+                      th:selected="${y == currentYear}"></option>
+            </select>
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-search mr-1"></i>Xem danh sách
+            </button>
+          </form>
+        </div>
+      </div>
 
       <!-- Module 2A - Giai đoạn 1: Danh sách phòng & khách thuê -->
       <div class="card mb-4">
@@ -68,6 +95,7 @@
                   <th>Tên phòng</th>
                   <th>Mã khách thuê</th>
                   <th>Tên khách thuê</th>
+                  <th>Trạng thái (T[[${currentMonth}]]/[[${currentYear}]])</th>
                   <th>Hành động</th>
                 </tr>
               </thead>
@@ -79,11 +107,19 @@
                   <td th:text="${row.customer != null ? row.customer.id : ''}"></td>
                   <td th:text="${row.customer != null ? row.customer.name : '(Không rõ)'}"></td>
                   <td>
+                    <span th:if="${statusMap[row.id] == 'COMPLETED'}" class="badge badge-success">
+                      <i class="fas fa-check-circle mr-1"></i>Đã nhập
+                    </span>
+                    <span th:if="${statusMap[row.id] == 'PENDING'}" class="badge badge-warning">
+                      <i class="fas fa-exclamation-triangle mr-1"></i>Chưa nhập
+                    </span>
+                  </td>
+                  <td>
                     <a
                       class="btn btn-sm btn-success"
-                      th:href="@{'/utility-readings/' + ${row.id} + '/form'}"
+                      th:href="@{'/utility-readings/' + ${row.id} + '/form'(month=${currentMonth}, year=${currentYear})}"
                     >
-                      Nhập chỉ số
+                      <i class="fas fa-edit mr-1"></i>Nhập chỉ số
                     </a>
                   </td>
                 </tr>

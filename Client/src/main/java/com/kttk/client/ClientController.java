@@ -17,6 +17,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.format.annotation.DateTimeFormat;
+import jakarta.servlet.http.HttpSession;
 
 import java.io.File;
 import java.io.IOException;
@@ -47,6 +48,64 @@ public class ClientController {
 
     @Value("${app.services.statistic_orchestrator}")
     private String statisticOrchestratorUrl;
+
+    // ============================================================
+    // AUTHENTICATION: LOGIN & REGISTER
+    // ============================================================
+
+    @GetMapping("/login")
+    public String loginPage() {
+        return "login";
+    }
+
+    @PostMapping("/login")
+    public String login(@RequestParam String username, @RequestParam String password, HttpSession session, Model model) {
+        String url = customerServiceUrl + "/auth/login";
+        Map<String, String> request = new HashMap<>();
+        request.put("username", username);
+        request.put("password", password);
+
+        try {
+            ResponseEntity<Map> response = restTemplate.postForEntity(url, request, Map.class);
+            if (response.getStatusCode() == HttpStatus.OK) {
+                session.setAttribute("user", response.getBody());
+                return "redirect:/";
+            }
+        } catch (HttpClientErrorException e) {
+            model.addAttribute("error", "Sai tên đăng nhập hoặc mật khẩu");
+        }
+        return "login";
+    }
+
+    @GetMapping("/logout")
+    public String logout(HttpSession session) {
+        session.invalidate();
+        return "redirect:/login";
+    }
+
+    @GetMapping("/register")
+    public String registerPage() {
+        return "register";
+    }
+
+    @PostMapping("/register")
+    public String register(@RequestParam String username, @RequestParam String password, @RequestParam String confirmPassword, Model model) {
+        String url = customerServiceUrl + "/auth/register";
+        Map<String, String> request = new HashMap<>();
+        request.put("username", username);
+        request.put("password", password);
+        request.put("confirmPassword", confirmPassword);
+
+        try {
+            ResponseEntity<String> response = restTemplate.postForEntity(url, request, String.class);
+            if (response.getStatusCode() == HttpStatus.OK) {
+                return "redirect:/login?registered=true";
+            }
+        } catch (HttpClientErrorException e) {
+            model.addAttribute("error", e.getResponseBodyAsString());
+        }
+        return "register";
+    }
 
     // ============================================================
     // MODULE 1: CUSTOMER MANAGEMENT
@@ -111,9 +170,14 @@ public class ClientController {
 
     // GIAI ĐOẠN 1: Hiển thị danh sách phòng & khách thuê
     @GetMapping("/utility-readings")
-    public String utilityList(Model model) {
+    public String utilityList(@RequestParam(required = false) Integer month,
+                              @RequestParam(required = false) Integer year,
+                              Model model) {
+        LocalDate now = LocalDate.now();
+        int currentMonth = month != null ? month : now.getMonthValue();
+        int currentYear = year != null ? year : now.getYear();
+
         // Bước 1: Lấy List<Contract> từ RentalService
-        // contract.customer.id (chỉ có id) và contract.room (id + name) được set
         List<Contract> activeContracts = new ArrayList<>();
         try {
             ResponseEntity<List<Contract>> contractResponse = restTemplate.exchange(
@@ -160,8 +224,29 @@ public class ClientController {
             }
         }
 
-        // Bước 3: Enrich contract.customer với thông tin đầy đủ từ customerMap
-        // Dùng thẳng List<Contract> — template truy cập contract.id, contract.room.*, contract.customer.*
+        // Bước 3: Lấy tất cả UtilityReading của tháng/năm này để kiểm tra trạng thái nhập
+        Map<String, Set<String>> recordedServiceMap = new HashMap<>(); // contractId -> Set of serviceIds
+        try {
+            String url = billingServiceUrl + "/utility-readings/all-for-month?month=" + currentMonth + "&year=" + currentYear;
+            ResponseEntity<List<UtilityReading>> readingsResponse = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    null,
+                    new ParameterizedTypeReference<List<UtilityReading>>() {}
+            );
+            if (readingsResponse.getBody() != null) {
+                for (UtilityReading r : readingsResponse.getBody()) {
+                    String contractId = r.getContract().getId();
+                    String serviceId = r.getService().getId();
+                    recordedServiceMap.computeIfAbsent(contractId, k -> new HashSet<>()).add(serviceId);
+                }
+            }
+        } catch (Exception e) {
+            model.addAttribute("warning", "Không thể lấy trạng thái nhập chỉ số: " + e.getMessage());
+        }
+
+        // Bước 4: Enrich contract.customer và xác định trạng thái
+        Map<String, String> statusMap = new HashMap<>();
         for (Contract contract : activeContracts) {
             if (contract.getCustomer() != null && contract.getCustomer().getId() != null) {
                 Customer fullCustomer = customerMap.get(contract.getCustomer().getId());
@@ -169,9 +254,17 @@ public class ClientController {
                     contract.setCustomer(fullCustomer);
                 }
             }
+            
+            // Kiểm tra xem đã nhập đủ 2 loại dịch vụ chưa (SV001: Điện, SV002: Nước)
+            Set<String> services = recordedServiceMap.getOrDefault(contract.getId(), new HashSet<>());
+            boolean isCompleted = services.contains("SV001") && services.contains("SV002");
+            statusMap.put(contract.getId(), isCompleted ? "COMPLETED" : "PENDING");
         }
 
         model.addAttribute("contracts", activeContracts);
+        model.addAttribute("statusMap", statusMap);
+        model.addAttribute("currentMonth", currentMonth);
+        model.addAttribute("currentYear", currentYear);
         return "utility-list";
     }
 

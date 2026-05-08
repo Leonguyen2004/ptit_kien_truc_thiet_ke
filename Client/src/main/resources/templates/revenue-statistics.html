@@ -14,11 +14,12 @@
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
         .navbar-custom {
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
         }
-        .navbar-custom .navbar-brand, .navbar-custom .nav-link {
-            color: #ffffff;
+        .navbar-custom .navbar-brand {
+            color: #ffffff !important;
         }
         .card-custom {
             border: none;
@@ -92,23 +93,11 @@
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-custom">
-    <a class="navbar-brand font-weight-bold" href="/"><i class="fas fa-home mr-2"></i> Hệ Thống Quản Lý</a>
-    <div class="collapse navbar-collapse">
-        <ul class="navbar-nav mr-auto">
-            <li class="nav-item">
-                <a class="nav-link" href="/customers">Khách hàng</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="/utility-readings">Chỉ số Dịch vụ</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="/billings/dashboard">Hóa đơn</a>
-            </li>
-            <li class="nav-item active">
-                <a class="nav-link font-weight-bold" href="/statistics/revenue">Thống kê Doanh thu <span class="sr-only">(current)</span></a>
-            </li>
-        </ul>
+<nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
+    <div class="container">
+        <a class="navbar-brand font-weight-bold" href="/">
+            <i class="fas fa-bolt mr-2"></i>Trang chủ
+        </a>
     </div>
 </nav>
 

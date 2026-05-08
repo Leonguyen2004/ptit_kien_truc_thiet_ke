@@ -15,9 +15,15 @@
       integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N"
       crossorigin="anonymous"
     />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <style>
       body {
         background-color: #f8f9fa;
+      }
+      .navbar-custom {
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        margin-bottom: 2rem;
       }
       .invoice-card {
         border-radius: 12px;
@@ -85,20 +91,11 @@
     </style>
   </head>
   <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4 no-print">
-      <a class="navbar-brand" href="/">Client</a>
-      <div class="collapse navbar-collapse">
-        <ul class="navbar-nav mr-auto">
-          <li class="nav-item">
-            <a class="nav-link" href="/customers">Danh sách khách hàng</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="/utility-readings">Nhập chỉ số dịch vụ</a>
-          </li>
-          <li class="nav-item active">
-            <a class="nav-link" href="/billings/dashboard">Quản lý Hóa đơn</a>
-          </li>
-        </ul>
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom no-print">
+      <div class="container">
+        <a class="navbar-brand font-weight-bold" href="/">
+          <i class="fas fa-bolt mr-2"></i>Trang chủ
+        </a>
       </div>
     </nav>
 
@@ -240,7 +237,7 @@
                 <td colspan="4" class="text-right">TỔNG CỘNG</td>
                 <td
                   class="text-right"
-                  th:text="${#numbers.formatDecimal(#aggregates.sum(invoice.listInvoiceDetail.![amount]), 1, 'COMMA', 0, 'POINT')} + ' đ'"
+                  th:text="${invoice.listInvoiceDetail != null and !invoice.listInvoiceDetail.isEmpty() ? #numbers.formatDecimal(#aggregates.sum(invoice.listInvoiceDetail.![amount]), 1, 'COMMA', 0, 'POINT') : '0'} + ' đ'"
                 ></td>
               </tr>
             </tfoot>
@@ -257,7 +254,7 @@
           </div>
 
           <!-- Ảnh minh chứng (Điện/Nước) -->
-          <div class="mb-4" th:if="${#lists.any(invoice.listInvoiceDetail, d -> d.utilityReading != null and d.utilityReading.amountProofUrl != null and d.utilityReading.amountProofUrl != '')}">
+          <div class="mb-4" th:if="${invoice.listInvoiceDetail != null}">
             <h5 class="mb-3">📸 Ảnh minh chứng (Chỉ số Điện/Nước)</h5>
             <div class="row">
               <th:block th:each="d : ${invoice.listInvoiceDetail}">

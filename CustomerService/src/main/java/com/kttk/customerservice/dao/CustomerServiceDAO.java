@@ -62,6 +62,18 @@ public class CustomerServiceDAO {
         } catch (Exception e) {
             e.printStackTrace();
         }
+
+        try (PreparedStatement statement = connection.prepareStatement(
+                "CREATE TABLE IF NOT EXISTS users (" +
+                        "id VARCHAR(50) PRIMARY KEY, " +
+                        "username VARCHAR(255) UNIQUE, " +
+                        "password VARCHAR(255)" +
+                        ");")) {
+            statement.execute();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
         if (!hasCustomerData(connection)) {
             insertSampleData(connection);
         }
